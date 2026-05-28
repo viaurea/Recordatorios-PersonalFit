@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recordatorios — Personal Fit</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black:   #0a0a0a;
+      --dark:    #111;
+      --card:    #1a1a1a;
+      --card2:   #202020;
+      --border:  #2a2a2a;
+      --accent:  #e8ff00;
+      --green:   #22c55e;
+      --red:     #ef4444;
+      --blue:    #3b82f6;
+      --orange:  #f97316;
+      --text:    #f0f0f0;
+      --dim:     #888;
+      --wa:      #25D366;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--black);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-logo {
+      height: 32px;
+      width: auto;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 1px;
+    }
+
+    .btn-add {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .15s;
+    }
+
+    .btn-add:hover { opacity: .85; }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      color: var(--dim);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { color: var(--text); border-color: #3a3a3a; }
+
+    /* ── MAIN ── */
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* ── HOY / MAÑANA ── */
+    .today-section {
+      margin-bottom: 28px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--dim);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.orange { background: var(--orange); }
+    .dot.blue { background: var(--blue); }
+
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .session-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color .2s;
+    }
+
+    .session-card:hover { border-color: #3a3a3a; }
+    .session-card.today-card { border-color: rgba(232,255,0,0.25); }
+
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .session-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .session-time {
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 3px;
+    }
+
+    .session-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+
+    .badge-today { background: rgba(232,255,0,0.15); color: var(--accent); }
+    .badge-tomorrow { background: rgba(249,115,22,0.15); color: var(--orange); }
+
+    .session-phone {
+      font-size: 11px;
+      color: var(--dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--wa);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      transition: opacity .15s;
+      width: 100%;
+    }
+
+    .btn-wa:hover { opacity: .85; }
+
+    .wa-icon {
+      width: 16px; height: 16px;
+      fill: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ── SEMANA ── */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 700px) {
+      .week-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .day-col {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .day-col.today-col { border-color: rgba(232,255,0,0.3); }
+
+    .day-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-header.today-header { color: var(--accent); }
+
+    .day-count {
+      font-size: 10px;
+      background: var(--border);
+      padding: 1px 6px;
+      border-radius: 100px;
+    }
+
+    .day-sessions {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 50px;
+    }
+
+    .day-session-item {
+      background: var(--card2);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+
+    .day-session-name {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-session-time {
+      color: var(--dim);
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    .empty-day {
+      padding: 12px 8px;
+      font-size: 11px;
+      color: var(--border);
+      text-align: center;
+    }
+
+    /* ── LISTA CLIENTES ── */
+    .clients-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .client-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .client-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .client-meta {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 3px;
+    }
+
+    .client-schedule-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .schedule-pill {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      color: var(--dim);
+    }
+
+    .client-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--dim);
+      transition: all .15s;
+      font-family: inherit;
+    }
+
+    .btn-icon:hover { background: var(--border); color: var(--text); }
+    .btn-icon.danger:hover { background: rgba(239,68,68,0.15); color: var(--red); border-color: rgba(239,68,68,0.3); }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.active { display: flex; }
+
+    .modal {
+      background: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--dim);
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--dim); }
+
+    .schedule-builder {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schedule-entry {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-add-entry {
+      background: none;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      color: var(--dim);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+      transition: all .15s;
+    }
+
+    .btn-add-entry:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-remove-entry {
+      background: none;
+      border: none;
+      color: var(--dim);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      line-height: 1;
+      transition: color .15s;
+    }
+
+    .btn-remove-entry:hover { color: var(--red); }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .15s;
+    }
+
+    .btn-save:hover { opacity: .85; }
+
+    .btn-cancel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--dim);
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s;
+    }
+
+    .btn-cancel:hover { color: var(--text); }
+
+    /* ── MENSAJE PREVIEW ── */
+    .msg-preview {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 28px;
+    }
+
+    .msg-preview-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+
+    .msg-preview-text {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.7;
+      background: var(--card2);
+      border-radius: 8px;
+      padding: 12px;
+      border-left: 3px solid var(--wa);
+    }
+
+    .msg-preview-hint {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 8px;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--dim);
+    }
+
+    .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .empty-state-sub { font-size: 12px; line-height: 1.6; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dim);
+      background: none;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s;
+      text-align: center;
+    }
+
+    .tab.active { background: var(--card2); color: var(--text); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    select.form-input option { background: var(--card); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <img class="header-logo" src="https://centropersonalfit.es/wp-content/uploads/2023/06/logo-fit-blanco-e1756724262746.png" alt="Personal Fit" onerror="this.style.display='none'">
+    <div>
+      <div class="header-title">Recordatorios de sesión</div>
+      <div class="header-sub" id="headerDate">—</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="btn-secondary" onclick="exportClients()" title="Guardar copia de seguridad">💾 Exportar</button>
+    <label class="btn-secondary" style="cursor:pointer;" title="Cargar copia de seguridad">
+      📂 Importar
+      <input type="file" accept=".json" id="importInput" style="display:none" onchange="importClients(event)">
+    </label>
+    <button class="btn-add" onclick="openModal()">+ Añadir cliente</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('hoy')">📅 Hoy y mañana</button>
+    <button class="tab" onclick="switchTab('semana')">📆 Esta semana</button>
+    <button class="tab" onclick="switchTab('clientes')">👥 Clientes</button>
+  </div>
+
+  <!-- TAB: HOY Y MAÑANA -->
+  <div class="tab-panel active" id="tab-hoy">
+
+    <div class="msg-preview">
+      <div class="msg-preview-label">Mensaje de recordatorio que se enviará</div>
+      <div class="msg-preview-text" id="msgPreview">
+        Hola [Nombre] 👋<br>
+        Te recordamos que mañana tienes sesión con nosotros a las [hora].<br>
+        ¡Nos vemos! 💪<br><br>
+        — Personal Fit · C/ Coruña 8, Ourense
+      </div>
+      <div class="msg-preview-hint">Puedes editar este mensaje en la sección Clientes → cada cliente tiene su mensaje personalizado.</div>
+    </div>
+
+    <div class="today-section">
+      <div class="section-label"><span class="dot green"></span> Sesiones de hoy</div>
+      <div class="sessions-grid" id="todaySessions">
+        <div class="empty-state">
+          <div class="empty-state-icon">🏋️</div>
+          <div class="empty-state-title">Sin sesiones hoy</div>
+          <div class="empty-state-sub">Añade clientes con sus horarios<br>para verlos aquí.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="today-section">
+      <div class="section-label"><span class="dot orange"></span> Sesiones de mañana — envía recordatorio ahora</div>
+      <div class="sessions-grid" id="tomorrowSessions">
+        <div class="empty-state">
+          <div class="empty-state-icon">📩</div>
+          <div class="empty-state-title">Sin sesiones mañana</div>
+          <div class="empty-state-sub">Los clientes con sesión mañana<br>aparecerán aquí listos para recordar.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SEMANA -->
+  <div class="tab-panel" id="tab-semana">
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <!-- TAB: CLIENTES -->
+  <div class="tab-panel" id="tab-clientes">
+    <div class="clients-list" id="clientsList">
+      <div class="empty-state">
+        <div class="empty-state-icon">👥</div>
+        <div class="empty-state-title">Sin clientes todavía</div>
+        <div class="empty-state-sub">Pulsa "+ Añadir cliente" para empezar.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Añadir cliente</div>
+
+    <div class="form-group">
+      <label class="form-label">Nombre completo</label>
+      <input type="text" class="form-input" id="inputName" placeholder="Ej: Laura Sánchez">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Teléfono WhatsApp</label>
+      <input type="tel" class="form-input" id="inputPhone" placeholder="Ej: 612345678">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Sesiones semanales</label>
+      <div class="schedule-builder" id="scheduleBuilder"></div>
+      <button class="btn-add-entry" onclick="addScheduleEntry()">+ Añadir día y hora</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveClient()">Guardar cliente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const DAY_SHORT = ['Lun','Mar','Mié','Jue','Vie','Sáb'];
+  // JS: 0=Dom,1=Lun,...,6=Sáb → mapeamos a nuestro índice 0-5
+  const JS_TO_IDX = { 1:0, 2:1, 3:2, 4:3, 5:4, 6:5 };
+
+  let clients = JSON.parse(localStorage.getItem('pf_clients') || '[]');
+  let editingId = null;
+
+  // ── INIT ──
+  function init() {
+    const now = new Date();
+    const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+    document.getElementById('headerDate').textContent =
+      now.toLocaleDateString('es-ES', opts).replace(/^\w/, c => c.toUpperCase());
+    renderAll();
+  }
+
+  function save() {
+    localStorage.setItem('pf_clients', JSON.stringify(clients));
+  }
+
+  // ── TABS ──
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i) => {
+      const tabs = ['hoy','semana','clientes'];
+      t.classList.toggle('active', tabs[i] === tab);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    renderAll();
+  }
+
+  // ── RENDER ──
+  function renderAll() {
+    renderTodayTomorrow();
+    renderWeek();
+    renderClients();
+  }
+
+  function todayDayIdx() {
+    const d = new Date().getDay();
+    return JS_TO_IDX[d] !== undefined ? JS_TO_IDX[d] : -1;
+  }
+
+  function tomorrowDayIdx() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const wd = d.getDay();
+    return JS_TO_IDX[wd] !== undefined ? JS_TO_IDX[wd] : -1;
+  }
+
+  function renderTodayTomorrow() {
+    const todayIdx = todayDayIdx();
+    const tomorrowIdx = tomorrowDayIdx();
+
+    renderSessionsFor('todaySessions', todayIdx, 'today');
+    renderSessionsFor('tomorrowSessions', tomorrowIdx, 'tomorrow');
+  }
+
+  function renderSessionsFor(containerId, dayIdx, type) {
+    const container = document.getElementById(containerId);
+    if (dayIdx === -1) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🏖️</div><div class="empty-state-title">Domingo — sin sesiones</div></div>`;
+      return;
+    }
+    const sessions = [];
+    clients.forEach(c => {
+      (c.schedule || []).forEach(s => {
+        if (parseInt(s.day) === dayIdx) sessions.push({ client: c, time: s.time });
+      });
+    });
+    sessions.sort((a,b) => a.time.localeCompare(b.time));
+
+    if (!sessions.length) {
+      const msgs = {
+        today: ['🏋️', 'Sin sesiones hoy', 'Añade clientes con sus horarios para verlos aquí.'],
+        tomorrow: ['📩', 'Sin sesiones mañana', 'Los clientes con sesión mañana aparecerán aquí listos para recordar.']
+      };
+      const [icon, title, sub] = msgs[type];
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${icon}</div><div class="empty-state-title">${title}</div><div class="empty-state-sub">${sub}</div></div>`;
+      return;
+    }
+
+    const badge = type === 'today'
+      ? '<span class="session-badge badge-today">Hoy</span>'
+      : '<span class="session-badge badge-tomorrow">Mañana</span>';
+
+    container.innerHTML = sessions.map(({client, time}) => {
+      const msg = buildMessage(client, time, type);
+      const waLink = buildWaLink(client.phone, msg);
+      const btnLabel = type === 'tomorrow' ? '📲 Enviar recordatorio' : '📲 Abrir WhatsApp';
+      return `
+        <div class="session-card ${type === 'today' ? 'today-card' : ''}">
+          <div class="session-top">
+            <div>
+              <div class="session-name">${client.name}</div>
+              <div class="session-time">⏰ ${time}</div>
+            </div>
+            ${badge}
+          </div>
+          ${client.phone ? `<div class="session-phone">📱 ${formatPhone(client.phone)}</div>` : ''}
+          ${client.phone
+            ? `<a class="btn-wa" href="${waLink}" target="_blank">
+                <svg class="wa-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                ${btnLabel}
+              </a>`
+            : `<div style="font-size:11px;color:var(--dim);text-align:center">Sin teléfono — edita el cliente para añadirlo</div>`
+          }
+        </div>`;
+    }).join('');
+  }
+
+  function buildMessage(client, time, type) {
+    const when = type === 'today' ? 'hoy' : 'mañana';
+    const name = client.name.split(' ')[0];
+    return `Hola ${name} 👋\nTe recordamos que ${when} tienes sesión con nosotros a las ${time}.\n¡Nos vemos! 💪\n\n— Personal Fit · C/ Coruña 8, Ourense`;
+  }
+
+  function buildWaLink(phone, msg) {
+    const clean = phone.replace(/\D/g,'');
+    const full = clean.startsWith('34') ? clean : '34' + clean;
+    return `https://wa.me/${full}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function formatPhone(p) {
+    const c = p.replace(/\D/g,'');
+    return c.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+  }
+
+  function renderWeek() {
+    const todayIdx = todayDayIdx();
+    const grid = document.getElementById('weekGrid');
+    grid.innerHTML = DAYS.map((day, idx) => {
+      const sessions = [];
+      clients.forEach(c => {
+        (c.schedule || []).forEach(s => {
+          if (parseInt(s.day) === idx) sessions.push({ name: c.name.split(' ')[0], time: s.time });
+        });
+      });
+      sessions.sort((a,b) => a.time.localeCompare(b.time));
+      const isToday = idx === todayIdx;
+      const inner = sessions.length
+        ? sessions.map(s => `
+            <div class="day-session-item">
+              <div class="day-session-name">${s.name}</div>
+              <div class="day-session-time">${s.time}</div>
+            </div>`).join('')
+        : `<div class="empty-day">—</div>`;
+      return `
+        <div class="day-col ${isToday ? 'today-col' : ''}">
+          <div class="day-header ${isToday ? 'today-header' : ''}">
+            ${DAY_SHORT[idx]}
+            <span class="day-count">${sessions.length}</span>
+          </div>
+          <div class="day-sessions">${inner}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderClients() {
+    const list = document.getElementById('clientsList');
+    if (!clients.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👥</div><div class="empty-state-title">Sin clientes todavía</div><div class="empty-state-sub">Pulsa "+ Añadir cliente" para empezar.</div></div>`;
+      return;
+    }
+    list.innerHTML = clients.map(c => {
+      const pills = (c.schedule || []).map(s =>
+        `<span class="schedule-pill">${DAYS[parseInt(s.day)]} ${s.time}</span>`
+      ).join('');
+      return `
+        <div class="client-row">
+          <div>
+            <div class="client-name">${c.name}</div>
+            <div class="client-meta">${c.phone ? '📱 ' + formatPhone(c.phone) : 'Sin teléfono'}</div>
+            <div class="client-schedule-pills">${pills || '<span class="schedule-pill">Sin horario asignado</span>'}</div>
+          </div>
+          <div class="client-actions">
+            <button class="btn-icon" onclick="editClient('${c.id}')">✏️</button>
+            <button class="btn-icon danger" onclick="deleteClient('${c.id}')">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── MODAL ──
+  function openModal(id = null) {
+    editingId = id;
+    const client = id ? clients.find(c => c.id === id) : null;
+    document.getElementById('modalTitle').textContent = id ? 'Editar cliente' : 'Añadir cliente';
+    document.getElementById('inputName').value = client?.name || '';
+    document.getElementById('inputPhone').value = client?.phone || '';
+
+    const builder = document.getElementById('scheduleBuilder');
+    builder.innerHTML = '';
+    if (client?.schedule?.length) {
+      client.schedule.forEach(s => addScheduleEntry(s.day, s.time));
+    } else {
+      addScheduleEntry();
+    }
+    document.getElementById('overlay').classList.add('active');
+    document.getElementById('inputName').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('active');
+    editingId = null;
+  }
+
+  document.getElementById('overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  function addScheduleEntry(day = '0', time = '09:00') {
+    const builder = document.getElementById('scheduleBuilder');
+    const div = document.createElement('div');
+    div.className = 'schedule-entry';
+    div.innerHTML = `
+      <select class="form-input entry-day">
+        ${DAYS.map((d,i) => `<option value="${i}" ${parseInt(day)===i?'selected':''}>${d}</option>`).join('')}
+      </select>
+      <input type="time" class="form-input entry-time" value="${time}">
+      <button class="btn-remove-entry" onclick="this.parentElement.remove()">×</button>`;
+    builder.appendChild(div);
+  }
+
+  function saveClient() {
+    const name = document.getElementById('inputName').value.trim();
+    const phone = document.getElementById('inputPhone').value.trim();
+    if (!name) {
+      document.getElementById('inputName').focus();
+      document.getElementById('inputName').style.borderColor = 'var(--red)';
+      setTimeout(() => document.getElementById('inputName').style.borderColor = '', 1500);
+      return;
+    }
+    const schedule = [];
+    document.querySelectorAll('#scheduleBuilder .schedule-entry').forEach(row => {
+      const day = row.querySelector('.entry-day').value;
+      const time = row.querySelector('.entry-time').value;
+      if (time) schedule.push({ day, time });
+    });
+
+    if (editingId) {
+      const idx = clients.findIndex(c => c.id === editingId);
+      if (idx !== -1) clients[idx] = { ...clients[idx], name, phone, schedule };
+    } else {
+      clients.push({ id: Date.now().toString(), name, phone, schedule });
+    }
+    save();
+    closeModal();
+    renderAll();
+  }
+
+  function editClient(id) {
+    openModal(id);
+  }
+
+  function deleteClient(id) {
+    const c = clients.find(x => x.id === id);
+    if (!c) return;
+    if (confirm(`¿Eliminar a ${c.name}?`)) {
+      clients = clients.filter(x => x.id !== id);
+      save();
+      renderAll();
+    }
+  }
+
+  // ── EXPORTAR ──
+  function exportClients() {
+    if (!clients.length) {
+      alert('No hay clientes para exportar todavía.');
+      return;
+    }
+    const data = JSON.stringify({ version: 1, exported: new Date().toISOString(), clients }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `personalfit-clientes-${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ── IMPORTAR ──
+  function importClients(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        const imported = data.clients || data;
+        if (!Array.isArray(imported)) throw new Error('Formato incorrecto');
+        const count = imported.length;
+        if (clients.length > 0) {
+          if (!confirm(`¿Importar ${count} clientes? Esto reemplazará los ${clients.length} clientes actuales.`)) {
+            event.target.value = '';
+            return;
+          }
+        }
+        clients = imported;
+        save();
+        renderAll();
+        showToast(`✅ ${count} clientes importados correctamente`);
+      } catch {
+        alert('El archivo no es válido. Usa un backup exportado desde esta herramienta.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid #2a2a2a;color:#f0f0f0;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.5);`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  init();
+</script>
+</body>
+</html>
